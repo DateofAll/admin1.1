@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🎮 ইমু স্কেটিং – অ্যাডমিন প্রো (পূর্ণ নিয়ন্ত্রণ)</title>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
+                "firebase/auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js",
+                "firebase/database": "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js",
+                "firebase/storage": "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js"
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #4f46e5;
+            --primary-light: #a5b4fc;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 20px 30px -10px rgba(0, 0, 0, 0.08);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --glass: rgba(255, 255, 255, 0.7);
+            --backdrop: blur(16px);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(108, 99, 255, 0.03) 0%, transparent 50%);
+        }
+
+        .admin-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* GLASS HEADER */
+        .admin-header {
+            background: var(--glass);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius);
+            padding: 18px 28px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 14px;
+            transition: 0.3s;
+        }
+        .admin-header:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .admin-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+        .admin-header .logo i {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .admin-header .logo span {
+            background: linear-gradient(135deg, #1e293b, var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .admin-header .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .admin-header .admin-info .avatar-wrap {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-light);
+            padding: 2px;
+        }
+        .admin-header .admin-info img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .admin-header .admin-info .name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text);
+        }
+        .admin-header .admin-info .logout-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 8px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            backdrop-filter: blur(4px);
+        }
+        .admin-header .admin-info .logout-btn:hover {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+            transform: scale(1.02);
+        }
+
+        /* STATS - GLASSMORPHISM */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--glass);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(108, 99, 255, 0.03), transparent);
+            pointer-events: none;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .stat-card .number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .stat-card .icon {
+            font-size: 1.4rem;
+            color: var(--primary-light);
+            margin-bottom: 2px;
+        }
+
+        /* TABS - PILL STYLE */
+        .admin-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            background: var(--glass);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border-radius: 60px;
+            padding: 6px 10px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .admin-tabs button {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 40px;
+            background: transparent;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-tabs button i {
+            font-size: 1rem;
+        }
+        .admin-tabs button:hover {
+            background: rgba(108, 99, 255, 0.06);
+            color: var(--text);
+        }
+        .admin-tabs button.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeUp 0.35s ease;
+        }
+        .tab-panel.active { display: block; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* PANEL CARDS - GLASS */
+        .panel-card {
+            background: var(--glass);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            transition: 0.25s;
+        }
+        .panel-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .panel-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text);
+            font-weight: 700;
+        }
+        .panel-card h3 i {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        /* FORMS */
+        .admin-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .admin-form .form-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .admin-form .form-row > * {
+            flex: 1;
+            min-width: 180px;
+        }
+        .admin-form input,
+        .admin-form textarea,
+        .admin-form select {
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+        }
+        .admin-form input:focus,
+        .admin-form textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.1);
+        }
+        .admin-form textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+        .admin-form button {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+        .admin-form button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.25);
+        }
+        .admin-form button.danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+        .admin-form button.danger:hover {
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+        }
+        .admin-form button.success {
+            background: linear-gradient(135deg, var(--success), #16a34a);
+        }
+        .admin-form button.success:hover {
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+        }
+        .admin-form button.warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+        }
+        .admin-form button.warning:hover {
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        /* USER LIST */
+        .user-list {
+            max-height: 560px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .user-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .user-list::-webkit-scrollbar-track {
+            background: var(--border);
+            border-radius: 10px;
+        }
+        .user-list::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: 0.2s;
+            flex-wrap: wrap;
+        }
+        .user-item:hover {
+            background: rgba(255, 255, 255, 0.7);
+            border-color: var(--primary-light);
+        }
+        .user-item .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .user-item .info { flex: 1; min-width: 150px; }
+        .user-item .info .name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .user-item .info .name .uid {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            background: var(--bg);
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+        .user-item .info .email {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .user-item .actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .user-item .actions button {
+            padding: 5px 14px;
+            border: none;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .user-item .actions button:hover {
+            transform: scale(1.05);
+        }
+        .user-item .actions .ban-btn {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+        .user-item .actions .ban-btn:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+        .user-item .actions .unban-btn {
+            background: rgba(34, 197, 94, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.15);
+        }
+        .user-item .actions .unban-btn:hover {
+            background: var(--success);
+            color: #fff;
+        }
+        .user-item .actions .verify-btn {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+        }
+        .user-item .actions .verify-btn:hover {
+            background: var(--info);
+            color: #fff;
+        }
+        .user-item .actions .gift-btn {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+        }
+        .user-item .actions .gift-btn:hover {
+            background: var(--warning);
+            color: #fff;
+        }
+        .user-item .actions .frame-btn {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+            border: 1px solid rgba(139, 92, 246, 0.15);
+        }
+        .user-item .actions .frame-btn:hover {
+            background: #8b5cf6;
+            color: #fff;
+        }
+        .user-item .actions .delete-user-btn {
+            background: rgba(220, 38, 38, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(220, 38, 38, 0.15);
+        }
+        .user-item .actions .delete-user-btn:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+        .user-item .actions .badge-give-btn {
+            background: rgba(168, 85, 247, 0.1);
+            color: #8b5cf6;
+            border: 1px solid rgba(168, 85, 247, 0.15);
+        }
+        .user-item .actions .badge-give-btn:hover {
+            background: #8b5cf6;
+            color: #fff;
+        }
+        .user-item .actions .cover-btn {
+            background: rgba(236, 72, 153, 0.1);
+            color: #ec4899;
+            border: 1px solid rgba(236, 72, 153, 0.15);
+        }
+        .user-item .actions .cover-btn:hover {
+            background: #ec4899;
+            color: #fff;
+        }
+        .user-item .actions .bio-btn {
+            background: rgba(14, 165, 233, 0.1);
+            color: #0ea5e9;
+            border: 1px solid rgba(14, 165, 233, 0.15);
+        }
+        .user-item .actions .bio-btn:hover {
+            background: #0ea5e9;
+            color: #fff;
+        }
+
+        .badge-status {
+            font-size: 0.65rem;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .badge-status.banned {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+        }
+        .badge-status.active {
+            background: rgba(34, 197, 94, 0.12);
+            color: var(--success);
+        }
+        .badge-status.verified {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+        }
+        .badge-status.deleted {
+            background: rgba(0, 0, 0, 0.08);
+            color: #6b7280;
+        }
+
+        /* POST / FEEDBACK / REPORT ITEMS */
+        .feed-item {
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: 0.2s;
+        }
+        .feed-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+        }
+        .feed-item .head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .feed-item .head strong {
+            font-weight: 600;
+        }
+        .feed-item .head .meta {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        .feed-item .body {
+            margin-top: 6px;
+            color: var(--text);
+        }
+        .feed-item .body img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 8px;
+            border: 1px solid var(--border);
+        }
+        .delete-btn-sm {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            padding: 2px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .delete-btn-sm:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-weight: 500;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+        }
+        .toast.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            background: rgba(34, 197, 94, 0.9);
+            backdrop-filter: blur(12px);
+        }
+        .toast.error {
+            background: rgba(239, 68, 68, 0.9);
+            backdrop-filter: blur(12px);
+        }
+        .toast.warning {
+            background: rgba(245, 158, 11, 0.9);
+            backdrop-filter: blur(12px);
+        }
+
+        /* AUTH SCREEN - GLASS */
+        .auth-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            background-image: radial-gradient(circle at 30% 40%, rgba(108, 99, 255, 0.06) 0%, transparent 60%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .auth-screen.hidden { display: none; }
+        .auth-box {
+            background: var(--glass);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 40px 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .auth-box .logo {
+            font-size: 3.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+        .auth-box h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text);
+        }
+        .auth-box .sub {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-weight: 400;
+        }
+        .auth-box input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            outline: none;
+            margin-bottom: 14px;
+            transition: 0.2s;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+        }
+        .auth-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.1);
+        }
+        .auth-box button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 14px rgba(108, 99, 255, 0.25);
+        }
+        .auth-box button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 24px rgba(108, 99, 255, 0.35);
+        }
+        .auth-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 14px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .admin-header {
+                padding: 14px 16px;
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                border-radius: var(--radius-sm);
+            }
+            .admin-header .admin-info {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .admin-tabs {
+                border-radius: 30px;
+                padding: 6px 8px;
+                justify-content: center;
+                gap: 4px;
+            }
+            .admin-tabs button {
+                font-size: 0.7rem;
+                padding: 8px 14px;
+                gap: 4px;
+            }
+            .admin-tabs button i {
+                font-size: 0.8rem;
+            }
+            .panel-card {
+                padding: 16px 18px;
+                border-radius: var(--radius-sm);
+            }
+            .user-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .user-item .actions {
+                justify-content: center;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .stat-card {
+                padding: 14px 10px;
+            }
+            .stat-card .number {
+                font-size: 1.6rem;
+            }
+            .auth-box {
+                padding: 30px 20px;
+            }
+        }
+
+        /* extra small */
+        @media (max-width: 400px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .admin-tabs button {
+                font-size: 0.6rem;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-box">
+            <div class="logo">🛹</div>
+            <h1>ইমু স্কেটিং</h1>
+            <p class="sub">অ্যাডমিন কন্ট্রোল প্যানেল (পূর্ণ নিয়ন্ত্রণ)</p>
+            <input type="email" id="adminEmail" placeholder="ইমেইল এড্রেস" />
+            <input type="password" id="adminPassword" placeholder="পাসওয়ার্ড" />
+            <button id="adminLoginBtn"><i class="fas fa-shield-alt"></i> লগইন করুন</button>
+            <div id="authError" class="auth-error"></div>
+        </div>
+    </div>
+
+    <!-- MAIN ADMIN PANEL -->
+    <div id="adminPanel" style="display:none;">
+        <div class="admin-container">
+            <!-- HEADER -->
+            <header class="admin-header">
+                <div class="logo">
+                    <i class="fas fa-skating"></i>
+                    <span>ইমু অ্যাডমিন</span>
+                </div>
+                <div class="admin-info">
+                    <div class="avatar-wrap">
+                        <img id="adminAvatar" src="https://ui-avatars.com/api/?name=A&background=6C63FF&color=fff&size=44" alt="Admin" />
+                    </div>
+                    <span class="name" id="adminName">অ্যাডমিন</span>
+                    <button class="logout-btn" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> লগআউট</button>
+                </div>
+            </header>
+
+            <!-- STATS -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card"><div class="icon"><i class="fas fa-users"></i></div><div class="number" id="statUsers">0</div><div class="label">মোট ইউজার</div></div>
+                <div class="stat-card"><div class="icon"><i class="fas fa-globe-asia"></i></div><div class="number" id="statPosts">0</div><div class="label">মোট পোস্ট</div></div>
+                <div class="stat-card"><div class="icon"><i class="fas fa-ban"></i></div><div class="number" id="statBanned">0</div><div class="label">ব্যানকৃত</div></div>
+                <div class="stat-card"><div class="icon"><i class="fas fa-comment-dots"></i></div><div class="number" id="statFeedback">0</div><div class="label">ফিডব্যাক</div></div>
+                <div class="stat-card"><div class="icon"><i class="fas fa-flag"></i></div><div class="number" id="statReports">0</div><div class="label">রিপোর্ট</div></div>
+                <div class="stat-card"><div class="icon"><i class="fas fa-comment"></i></div><div class="number" id="statChats">0</div><div class="label">চ্যাট</div></div>
+                <div class="stat-card"><div class="icon"><i class="fas fa-music"></i></div><div class="number" id="statMusic">0</div><div class="label">মিউজিক আইটেম</div></div>
+                <div class="stat-card"><div class="icon"><i class="fas fa-gamepad"></i></div><div class="number" id="statGames">0</div><div class="label">গেমস</div></div>
+            </div>
+
+            <!-- TABS -->
+            <div class="admin-tabs">
+                <button class="active" data-tab="tabUsers"><i class="fas fa-user-circle"></i> ইউজার</button>
+                <button data-tab="tabPosts"><i class="fas fa-newspaper"></i> পোস্ট</button>
+                <button data-tab="tabFeedbacks"><i class="fas fa-comment-medical"></i> ফিডব্যাক</button>
+                <button data-tab="tabReports"><i class="fas fa-exclamation-triangle"></i> রিপোর্ট</button>
+                <button data-tab="tabGames"><i class="fas fa-gamepad"></i> গেমস</button>
+                <button data-tab="tabUpdates"><i class="fas fa-bullhorn"></i> আপডেট</button>
+                <button data-tab="tabMusic"><i class="fas fa-music"></i> মিউজিক ব্যাজ</button>
+                <button data-tab="tabSettings"><i class="fas fa-sliders-h"></i> সেটিংস</button>
+            </div>
+
+            <!-- TAB: USERS -->
+            <div id="tabUsers" class="tab-panel active">
+                <div class="panel-card">
+                    <h3><i class="fas fa-user-plus"></i> নতুন ইউজার তৈরি</h3>
+                    <div class="admin-form">
+                        <div class="form-row">
+                            <input id="newUserName" placeholder="ইউজারের নাম" />
+                            <input id="newUserEmail" placeholder="ইমেইল" />
+                            <input id="newUserPhone" placeholder="ফোন (ঐচ্ছিক)" />
+                        </div>
+                        <button id="createUserBtn"><i class="fas fa-plus-circle"></i> ইউজার তৈরি করুন</button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3><i class="fas fa-users"></i> সব ইউজার <span id="userCount" style="font-size:0.8rem; color:var(--text-secondary); font-weight:400;"></span></h3>
+                    <div class="admin-form" style="margin-bottom:16px;">
+                        <input id="searchUser" placeholder="🔍 নাম বা আইডি দিয়ে খুঁজুন..." />
+                    </div>
+                    <div class="user-list" id="userListContainer"></div>
+                </div>
+            </div>
+
+            <!-- TAB: POSTS -->
+            <div id="tabPosts" class="tab-panel">
+                <div class="panel-card">
+                    <h3><i class="fas fa-globe"></i> সব পোস্ট</h3>
+                    <div id="postListContainer"></div>
+                </div>
+            </div>
+
+            <!-- TAB: FEEDBACKS -->
+            <div id="tabFeedbacks" class="tab-panel">
+                <div class="panel-card">
+                    <h3><i class="fas fa-comment"></i> ফিডব্যাক সমূহ</h3>
+                    <div id="feedbackListContainer"></div>
+                </div>
+            </div>
+
+            <!-- TAB: REPORTS -->
+            <div id="tabReports" class="tab-panel">
+                <div class="panel-card">
+                    <h3><i class="fas fa-flag"></i> রিপোর্ট সমূহ</h3>
+                    <div id="reportListContainer"></div>
+                </div>
+            </div>
+
+            <!-- TAB: GAMES -->
+            <div id="tabGames" class="tab-panel">
+                <div class="panel-card">
+                    <h3><i class="fas fa-gamepad"></i> গেম ম্যানেজ</h3>
+                    <div class="admin-form">
+                        <div class="form-row">
+                            <input id="gameTitle" placeholder="গেমের নাম" />
+                            <input id="gameEmbed" placeholder="এম্বেড লিংক (YouTube/HTML5)" />
+                        </div>
+                        <button id="addGameBtn"><i class="fas fa-plus"></i> গেম যোগ করুন</button>
+                    </div>
+                    <div id="gameListContainer" style="margin-top:18px;"></div>
+                </div>
+            </div>
+
+            <!-- TAB: UPDATES -->
+            <div id="tabUpdates" class="tab-panel">
+                <div class="panel-card">
+                    <h3><i class="fas fa-bullhorn"></i> আপডেট ম্যানেজ</h3>
+                    <div class="admin-form">
+                        <input id="updateTitle" placeholder="আপডেটের শিরোনাম" />
+                        <textarea id="updateBody" placeholder="বিস্তারিত লিখুন..."></textarea>
+                        <button id="addUpdateBtn"><i class="fas fa-pen"></i> আপডেট পোস্ট করুন</button>
+                    </div>
+                    <div id="updateListContainer" style="margin-top:18px;"></div>
+                </div>
+            </div>
+
+            <!-- TAB: MUSIC / BADGE ITEMS -->
+            <div id="tabMusic" class="tab-panel">
+                <div class="panel-card">
+                    <h3><i class="fas fa-music"></i> প্রিমিয়াম ব্যাজ / আইটেম ম্যানেজ</h3>
+                    <div class="admin-form">
+                        <div class="form-row">
+                            <input id="musicTitle" placeholder="আইটেমের নাম (যেমন: ডায়মন্ড ব্যাজ)" />
+                            <input id="musicArtist" placeholder="বিবরণ (ঐচ্ছিক)" value="প্রিমিয়াম" />
+                        </div>
+                        <input id="musicImageUrl" placeholder="ইমেজ URL (142x145 বা বড়)" />
+                        <button id="addMusicBtn"><i class="fas fa-plus"></i> ব্যাজ/আইটেম যোগ করুন</button>
+                    </div>
+                    <div id="musicListContainer" style="margin-top:18px;"></div>
+                </div>
+                <div class="panel-card">
+                    <h3><i class="fas fa-gift"></i> ইউজারকে ব্যাজ প্রদান (এক্সপাইরি সহ)</h3>
+                    <div class="admin-form">
+                        <div class="form-row">
+                            <input id="badgeTargetUid" placeholder="ইউজার UID দিন" />
+                            <input id="badgeName" placeholder="ব্যাজের নাম" />
+                        </div>
+                        <input id="badgeImageUrl" placeholder="ব্যাজ ইমেজ URL" />
+                        <div class="form-row">
+                            <input id="badgeExpiryDays" placeholder="মেয়াদ (দিনে)" value="30" />
+                            <button id="giveBadgeBtn"><i class="fas fa-medal"></i> ব্যাজ প্রদান করুন</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: SETTINGS -->
+            <div id="tabSettings" class="tab-panel">
+                <div class="panel-card">
+                    <h3><i class="fas fa-user-edit"></i> অ্যাডমিন প্রোফাইল</h3>
+                    <div class="admin-form">
+                        <div class="form-row">
+                            <input id="adminDisplayName" placeholder="অ্যাডমিন নাম" />
+                        </div>
+                        <button id="updateAdminNameBtn"><i class="fas fa-save"></i> নাম আপডেট করুন</button>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <h3><i class="fas fa-database"></i> ডাটাবেজ ক্লিনআপ</h3>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <button id="clearAllPostsBtn" class="danger" style="padding:12px 24px; border:none; border-radius:40px; background:linear-gradient(135deg,var(--danger),#dc2626); color:#fff; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:0.2s;"><i class="fas fa-trash-alt"></i> সব পোস্ট ডিলিট</button>
+                        <button id="clearAllChatsBtn" class="danger" style="padding:12px 24px; border:none; border-radius:40px; background:linear-gradient(135deg,var(--danger),#dc2626); color:#fff; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:0.2s;"><i class="fas fa-trash-alt"></i> সব চ্যাট ডিলিট</button>
+                        <button id="clearAllMusicBtn" class="danger" style="padding:12px 24px; border:none; border-radius:40px; background:linear-gradient(135deg,var(--danger),#dc2626); color:#fff; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:0.2s;"><i class="fas fa-trash-alt"></i> সব মিউজিক আইটেম ডিলিট</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'firebase/app';
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+            createUserWithEmailAndPassword
+        } from 'firebase/auth';
+        import {
+            getDatabase,
+            ref,
+            set,
+            push,
+            update,
+            remove,
+            get,
+            onValue,
+            runTransaction
+        } from 'firebase/database';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdbgBL2jBvaWkwsVbLsOvP26e8teBREos",
+            authDomain: "system-dd601.firebaseapp.com",
+            databaseURL: "https://system-dd601-default-rtdb.firebaseio.com",
+            projectId: "system-dd601",
+            storageBucket: "system-dd601.firebasestorage.app",
+            messagingSenderId: "622472744695",
+            appId: "1:622472744695:android:debcea22f0be951b1ecdf2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const ADMIN_EMAIL = 'sakib142a@gmail.com';
+        const ADMIN_PASSWORD = 'Sakib5002624@1';
+
+        // STATE
+        let allUsers = {};
+        let allPosts = {};
+        let allFeedbacks = {};
+        let allReports = {};
+        let allGames = {};
+        let allUpdates = {};
+        let allChats = {};
+        let allMusic = {};
+        let currentAdmin = null;
+
+        const $ = (id) => document.getElementById(id);
+        const toast = $('toast');
+        let toastTimer = null;
+
+        function showToast(msg, type = 'info') {
+            toast.textContent = msg;
+            toast.className = 'toast show ' + type;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.className = 'toast'; }, 3200);
+        }
+
+        // AUTH
+        $('adminLoginBtn').addEventListener('click', async () => {
+            const email = $('adminEmail').value.trim();
+            const password = $('adminPassword').value.trim();
+            if (!email || !password) {
+                $('authError').textContent = 'ইমেইল এবং পাসওয়ার্ড দিন';
+                return;
+            }
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                $('authError').textContent = 'ভুল ইমেইল বা পাসওয়ার্ড';
+                showToast('লগইন ব্যর্থ', 'error');
+            }
+        });
+
+        $('adminLogoutBtn').addEventListener('click', async () => {
+            await signOut(auth);
+            showToast('লগআউট সফল', 'success');
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentAdmin = user;
+                $('authScreen').classList.add('hidden');
+                $('adminPanel').style.display = 'block';
+                $('adminAvatar').src = `https://ui-avatars.com/api/?name=${user.displayName || 'A'}&background=6C63FF&color=fff&size=44`;
+                $('adminName').textContent = user.displayName || 'অ্যাডমিন';
+                await loadAllData();
+                renderAll();
+                setupRealtimeListeners();
+            } else {
+                currentAdmin = null;
+                $('authScreen').classList.remove('hidden');
+                $('adminPanel').style.display = 'none';
+            }
+        });
+
+        // LOAD ALL DATA
+        async function loadAllData() {
+            const [usersSnap, postsSnap, feedbackSnap, reportsSnap, gamesSnap, updatesSnap, chatsSnap, musicSnap] = await Promise.all([
+                get(ref(db, 'users')),
+                get(ref(db, 'posts')),
+                get(ref(db, 'feedbacks')),
+                get(ref(db, 'reports')),
+                get(ref(db, 'games')),
+                get(ref(db, 'updates')),
+                get(ref(db, 'chats')),
+                get(ref(db, 'musicItems'))
+            ]);
+            allUsers = usersSnap.exists() ? usersSnap.val() : {};
+            allPosts = postsSnap.exists() ? postsSnap.val() : {};
+            allFeedbacks = feedbackSnap.exists() ? feedbackSnap.val() : {};
+            allReports = reportsSnap.exists() ? reportsSnap.val() : {};
+            allGames = gamesSnap.exists() ? gamesSnap.val() : {};
+            allUpdates = updatesSnap.exists() ? updatesSnap.val() : {};
+            allChats = chatsSnap.exists() ? chatsSnap.val() : {};
+            allMusic = musicSnap.exists() ? musicSnap.val() : {};
+        }
+
+        // REALTIME LISTENERS
+        function setupRealtimeListeners() {
+            onValue(ref(db, 'users'), (snap) => { allUsers = snap.exists() ? snap.val() : {}; renderUsers(); updateStats(); });
+            onValue(ref(db, 'posts'), (snap) => { allPosts = snap.exists() ? snap.val() : {}; renderPosts(); updateStats(); });
+            onValue(ref(db, 'feedbacks'), (snap) => { allFeedbacks = snap.exists() ? snap.val() : {}; renderFeedbacks(); updateStats(); });
+            onValue(ref(db, 'reports'), (snap) => { allReports = snap.exists() ? snap.val() : {}; renderReports(); updateStats(); });
+            onValue(ref(db, 'games'), (snap) => { allGames = snap.exists() ? snap.val() : {}; renderGames(); });
+            onValue(ref(db, 'updates'), (snap) => { allUpdates = snap.exists() ? snap.val() : {}; renderUpdates(); });
+            onValue(ref(db, 'chats'), (snap) => { allChats = snap.exists() ? snap.val() : {}; updateStats(); });
+            onValue(ref(db, 'musicItems'), (snap) => { allMusic = snap.exists() ? snap.val() : {}; renderMusicItems(); updateStats(); });
+        }
+
+        // RENDER ALL
+        function renderAll() {
+            updateStats();
+            renderUsers();
+            renderPosts();
+            renderFeedbacks();
+            renderReports();
+            renderGames();
+            renderUpdates();
+            renderMusicItems();
+        }
+
+        // STATS
+        function updateStats() {
+            const totalUsers = Object.keys(allUsers).length;
+            const totalPosts = Object.keys(allPosts).length;
+            const banned = Object.values(allUsers).filter(u => u.banned === true).length;
+            const feedbacks = Object.keys(allFeedbacks).length;
+            const reports = Object.keys(allReports).length;
+            const chats = Object.keys(allChats).length;
+            const music = Object.keys(allMusic).length;
+            const games = Object.keys(allGames).length;
+            $('statUsers').textContent = totalUsers;
+            $('statPosts').textContent = totalPosts;
+            $('statBanned').textContent = banned;
+            $('statFeedback').textContent = feedbacks;
+            $('statReports').textContent = reports;
+            $('statChats').textContent = chats;
+            $('statMusic').textContent = music;
+            $('statGames').textContent = games;
+        }
+
+        // ============ USERS ============
+        function renderUsers() {
+            const container = $('userListContainer');
+            const search = ($('searchUser')?.value || '').toLowerCase();
+            let html = '';
+            const sorted = Object.entries(allUsers).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''));
+            let count = 0;
+            for (const [uid, user] of sorted) {
+                const name = user.name || 'অজানা';
+                const userId = user.userId || '----';
+                const searchMatch = name.toLowerCase().includes(search) || userId.includes(search);
+                if (search && !searchMatch) continue;
+                count++;
+                const isBanned = user.banned === true;
+                const isVerified = user.isVerified === true;
+                const gift = user.gift || '';
+                const frameUrl = user.frameUrl || '';
+                const photoURL = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=6C63FF&color=fff&size=36`;
+
+                html += `
+                    <div class="user-item" data-uid="${uid}">
+                        <img class="avatar" src="${photoURL}" />
+                        <div class="info">
+                            <div class="name">
+                                ${name}
+                                ${isVerified ? '<i class="fas fa-check-circle" style="color:#3b82f6;" title="ভেরিফাইড"></i>' : ''}
+                                ${gift ? `<span style="font-size:1.1rem;">${gift}</span>` : ''}
+                                <span class="uid">#${userId}</span>
+                                <span class="badge-status ${isBanned ? 'banned' : 'active'}">${isBanned ? '🔴 ব্যান' : '🟢 সক্রিয়'}</span>
+                                ${isVerified ? '<span class="badge-status verified">✅ ভেরিফাইড</span>' : ''}
+                            </div>
+                            <div class="email">${user.email || ''} ${user.phone ? '| 📱 ' + user.phone : ''}</div>
+                            ${frameUrl ? `<div style="font-size:0.7rem; color:#8b5cf6;">🖼️ ফ্রেম: ✅</div>` : ''}
+                        </div>
+                        <div class="actions">
+                            ${isBanned ?
+                                `<button class="unban-btn" data-uid="${uid}"><i class="fas fa-check"></i> আনব্যান</button>` :
+                                `<button class="ban-btn" data-uid="${uid}"><i class="fas fa-ban"></i> ব্যান</button>`
+                            }
+                            <button class="verify-btn" data-uid="${uid}" data-verified="${isVerified}">
+                                ${isVerified ? '<i class="fas fa-times"></i> রিমুভ' : '<i class="fas fa-check"></i> ভেরিফি'}
+                            </button>
+                            <button class="gift-btn" data-uid="${uid}"><i class="fas fa-gift"></i></button>
+                            <button class="frame-btn" data-uid="${uid}"><i class="fas fa-image"></i></button>
+                            <button class="cover-btn" data-uid="${uid}"><i class="fas fa-image"></i> কভার</button>
+                            <button class="bio-btn" data-uid="${uid}"><i class="fas fa-edit"></i> বায়ো</button>
+                            <button class="badge-give-btn" data-uid="${uid}"><i class="fas fa-medal"></i> ব্যাজ</button>
+                            <button class="delete-user-btn" data-uid="${uid}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html || '<p style="color:var(--text-secondary); padding:24px; text-align:center;">👀 কোনো ইউজার পাওয়া যায়নি</p>';
+            $('userCount').textContent = `(${count})`;
+
+            // Event listeners for ALL user actions
+            container.querySelectorAll('.ban-btn').forEach(b => b.addEventListener('click', () => { banUser(b.dataset.uid); }));
+            container.querySelectorAll('.unban-btn').forEach(b => b.addEventListener('click', () => { unbanUser(b.dataset.uid); }));
+            container.querySelectorAll('.verify-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    const uid = b.dataset.uid;
+                    const current = b.dataset.verified === 'true';
+                    toggleVerify(uid, !current);
+                });
+            });
+            container.querySelectorAll('.gift-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    const gift = prompt('🎁 ইমোজি গিফট দিন (যেমন: 🎁, 💎, 👑)') || '🎁';
+                    giveGift(b.dataset.uid, gift);
+                });
+            });
+            container.querySelectorAll('.frame-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    const url = prompt('🖼️ ফ্রেম ইমেজ URL দিন (ফাঁকা রাখলে রিমুভ হবে)') || '';
+                    setFrame(b.dataset.uid, url);
+                });
+            });
+            container.querySelectorAll('.cover-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    const url = prompt('📸 কভার পিকচার URL দিন') || 'https://placehold.co/600x400';
+                    setCover(b.dataset.uid, url);
+                });
+            });
+            container.querySelectorAll('.bio-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    const bio = prompt('✏️ ইউজারের বায়ো লিখুন') || 'হ্যালো! আমি ইমু স্কেটিং ব্যবহার করছি।';
+                    setBio(b.dataset.uid, bio);
+                });
+            });
+            container.querySelectorAll('.badge-give-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    const badgeName = prompt('🏅 ব্যাজের নাম লিখুন (যেমন: VIP Member)');
+                    if (!badgeName) return;
+                    const badgeImage = prompt('🖼️ ব্যাজ ইমেজ URL দিন (বড় সাইজের)');
+                    if (!badgeImage) return;
+                    const expiryDays = parseInt(prompt('📅 কত দিনের জন্য ব্যাজ দিতে চান? (ডিফল্ট ৩০ দিন)') || '30');
+                    giveBadgeWithExpiry(b.dataset.uid, badgeName, badgeImage, expiryDays);
+                });
+            });
+            container.querySelectorAll('.delete-user-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (confirm('এই ইউজারকে সম্পূর্ণ ডিলিট করবেন? (পোস্ট, চ্যাট সব মুছে যাবে)')) {
+                        deleteUser(b.dataset.uid);
+                    }
+                });
+            });
+        }
+
+        // SEARCH
+        $('searchUser')?.addEventListener('input', renderUsers);
+
+        // USER ACTIONS - FULL CONTROL
+        async function banUser(uid) {
+            await update(ref(db, `users/${uid}`), { banned: true });
+            showToast('🔴 ইউজার ব্যান করা হয়েছে', 'success');
+        }
+
+        async function unbanUser(uid) {
+            await update(ref(db, `users/${uid}`), { banned: false });
+            showToast('🟢 ইউজার আনব্যান করা হয়েছে', 'success');
+        }
+
+        async function toggleVerify(uid, status) {
+            await update(ref(db, `users/${uid}`), { isVerified: status });
+            showToast(status ? '✅ ভেরিফিকেশন যোগ করা হয়েছে' : '❌ ভেরিফিকেশন রিমুভ করা হয়েছে', 'success');
+        }
+
+        async function giveGift(uid, emoji) {
+            await update(ref(db, `users/${uid}`), { gift: emoji });
+            showToast(`🎁 গিফট দেওয়া হয়েছে: ${emoji}`, 'success');
+        }
+
+        async function setFrame(uid, url) {
+            await update(ref(db, `users/${uid}`), { frameUrl: url });
+            showToast(url ? '🖼️ ফ্রেম সেট করা হয়েছে' : '🖼️ ফ্রেম রিমুভ করা হয়েছে', 'success');
+        }
+
+        async function setCover(uid, url) {
+            await update(ref(db, `users/${uid}`), { coverPic: url });
+            showToast('📸 কভার পিকচার আপডেট করা হয়েছে', 'success');
+        }
+
+        async function setBio(uid, bio) {
+            await update(ref(db, `users/${uid}`), { bio: bio });
+            showToast('✏️ বায়ো আপডেট করা হয়েছে', 'success');
+        }
+
+        async function giveBadgeWithExpiry(uid, badgeName, badgeImage, expiryDays) {
+            const startDate = new Date();
+            const expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + expiryDays);
+            
+            const badgeData = {
+                name: badgeName,
+                img: badgeImage,
+                giver: currentAdmin.uid,
+                giverName: currentAdmin.displayName || 'অ্যাডমিন',
+                startDate: startDate.toISOString(),
+                expiryDate: expiryDate.toISOString(),
+                isActive: true
+            };
+            
+            try {
+                const snap = await get(ref(db, `users/${uid}/badges`));
+                let currentBadges = snap.exists() ? snap.val() : [];
+                if(!Array.isArray(currentBadges)) currentBadges = [];
+                currentBadges.push(badgeData);
+                await set(ref(db, `users/${uid}/badges`), currentBadges);
+                showToast(`🏅 ব্যাজ "${badgeName}" প্রদান করা হয়েছে! (${expiryDays} দিনের জন্য)`, 'success');
+            } catch(e) { 
+                showToast('❌ ব্যাজ প্রদান ব্যর্থ হয়েছে', 'error'); 
+            }
+        }
+
+        async function deleteUser(uid) {
+            await remove(ref(db, `users/${uid}`));
+            for (const [postId, post] of Object.entries(allPosts)) {
+                if (post.uid === uid) await remove(ref(db, `posts/${postId}`));
+            }
+            for (const [chatId, chat] of Object.entries(allChats)) {
+                if (chat.participants?.includes(uid)) await remove(ref(db, `chats/${chatId}`));
+            }
+            showToast('🗑️ ইউজার সম্পূর্ণ ডিলিট করা হয়েছে', 'success');
+        }
+
+        // CREATE USER
+        $('createUserBtn').addEventListener('click', async () => {
+            const name = $('newUserName').value.trim();
+            const email = $('newUserEmail').value.trim();
+            const phone = $('newUserPhone').value.trim();
+            if (!name || !email) {
+                showToast('❌ নাম এবং ইমেইল দিতে হবে', 'error');
+                return;
+            }
+            try {
+                const userCred = await createUserWithEmailAndPassword(auth, email, 'User@123');
+                const uid = userCred.user.uid;
+                const newId = await generateUserId();
+                await set(ref(db, `users/${uid}`), {
+                    userId: newId,
+                    name: name,
+                    email: email,
+                    phone: phone || '',
+                    photoURL: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=6C63FF&color=fff&size=100`,
+                    coverPic: 'https://placehold.co/600x400',
+                    joined: Date.now(),
+                    bio: 'হ্যালো! আমি ইমু স্কেটিং ব্যবহার করছি।',
+                    frameUrl: '',
+                    isVerified: false,
+                    banned: false,
+                    gift: '',
+                    badges: [],
+                    followersCount: 0,
+                    followingCount: 0
+                });
+                showToast('✅ ইউজার তৈরি হয়েছে! পাসওয়ার্ড: User@123', 'success');
+                $('newUserName').value = '';
+                $('newUserEmail').value = '';
+                $('newUserPhone').value = '';
+            } catch (err) {
+                showToast('❌ ইউজার তৈরি ব্যর্থ: ' + err.message, 'error');
+            }
+        });
+
+        async function generateUserId() {
+            const counterRef = ref(db, 'meta/userIdCounter');
+            try {
+                const result = await runTransaction(counterRef, (current) => { return (current || 0) + 1; });
+                return String(result.snapshot.val() || 1).padStart(9, '0');
+            } catch {
+                return String(Date.now()).slice(-9).padStart(9, '0');
+            }
+        }
+
+        // ============ POSTS ============
+        function renderPosts() {
+            const container = $('postListContainer');
+            const sorted = Object.entries(allPosts).sort((a, b) => b[1].timestamp - a[1].timestamp);
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary); padding:24px; text-align:center;">📭 কোনো পোস্ট নেই</p>';
+                return;
+            }
+            let html = '';
+            for (const [id, post] of sorted) {
+                const user = allUsers[post.uid] || { name: 'অজানা', userId: '----' };
+                html += `
+                    <div class="feed-item">
+                        <div class="head">
+                            <strong>${user.name}</strong>
+                            <span class="meta">#${user.userId}</span>
+                            <span class="meta">${new Date(post.timestamp).toLocaleString('bn-BD')}</span>
+                            <button class="delete-btn-sm delete-post-btn" data-id="${id}"><i class="fas fa-trash-alt"></i> ডিলিট</button>
+                        </div>
+                        <div class="body">${post.text}</div>
+                        ${post.imageUrl ? `<div class="body"><img src="${post.imageUrl}" /></div>` : ''}
+                        <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:6px;">❤️ ${post.likes || 0}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('.delete-post-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (confirm('পোস্ট ডিলিট করবেন?')) {
+                        remove(ref(db, `posts/${b.dataset.id}`));
+                        showToast('🗑️ পোস্ট ডিলিট করা হয়েছে', 'success');
+                    }
+                });
+            });
+        }
+
+        // ============ FEEDBACKS ============
+        function renderFeedbacks() {
+            const container = $('feedbackListContainer');
+            const sorted = Object.entries(allFeedbacks).sort((a, b) => b[1].timestamp - a[1].timestamp);
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary); padding:24px; text-align:center;">💬 কোনো ফিডব্যাক নেই</p>';
+                return;
+            }
+            let html = '';
+            for (const [id, fb] of sorted) {
+                html += `
+                    <div class="feed-item">
+                        <div class="head">
+                            <strong>${fb.name || 'অজানা'}</strong>
+                            <span class="meta">#${fb.userId || '----'}</span>
+                            <span class="meta">${new Date(fb.timestamp).toLocaleString('bn-BD')}</span>
+                            <button class="delete-btn-sm delete-feedback-btn" data-id="${id}"><i class="fas fa-trash-alt"></i> ডিলিট</button>
+                        </div>
+                        <div class="body">${fb.text}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('.delete-feedback-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (confirm('ফিডব্যাক ডিলিট করবেন?')) {
+                        remove(ref(db, `feedbacks/${b.dataset.id}`));
+                        showToast('🗑️ ফিডব্যাক ডিলিট করা হয়েছে', 'success');
+                    }
+                });
+            });
+        }
+
+        // ============ REPORTS ============
+        function renderReports() {
+            const container = $('reportListContainer');
+            const sorted = Object.entries(allReports).sort((a, b) => b[1].timestamp - a[1].timestamp);
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary); padding:24px; text-align:center;">🚩 কোনো রিপোর্ট নেই</p>';
+                return;
+            }
+            let html = '';
+            for (const [id, report] of sorted) {
+                html += `
+                    <div class="feed-item">
+                        <div class="head">
+                            <strong>${report.reporterName || 'অজানা'}</strong>
+                            <span class="meta">#${report.reporterUserId || '----'}</span>
+                            <span style="font-size:0.8rem;">→</span>
+                            <strong>${report.reportedName || 'অজানা'}</strong>
+                            <span class="meta">#${report.reportedUserId || '----'}</span>
+                            <span class="meta">${new Date(report.timestamp).toLocaleString('bn-BD')}</span>
+                            <button class="delete-btn-sm delete-report-btn" data-id="${id}"><i class="fas fa-trash-alt"></i> ডিলিট</button>
+                        </div>
+                        <div class="body" style="color:var(--danger);">⚠️ কারণ: ${report.reason}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('.delete-report-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (confirm('রিপোর্ট ডিলিট করবেন?')) {
+                        remove(ref(db, `reports/${b.dataset.id}`));
+                        showToast('🗑️ রিপোর্ট ডিলিট করা হয়েছে', 'success');
+                    }
+                });
+            });
+        }
+
+        // ============ GAMES ============
+        function renderGames() {
+            const container = $('gameListContainer');
+            const sorted = Object.entries(allGames).sort((a, b) => b[1].timestamp - a[1].timestamp);
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary); padding:12px 0;">🎮 কোনো গেম নেই</p>';
+                return;
+            }
+            let html = '';
+            for (const [id, game] of sorted) {
+                html += `
+                    <div style="display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+                        <i class="fas fa-gamepad" style="color:var(--primary);"></i>
+                        <strong>${game.title}</strong>
+                        <span style="font-size:0.8rem; color:var(--text-secondary);">${game.embedUrl}</span>
+                        <button class="delete-btn-sm delete-game-btn" data-id="${id}"><i class="fas fa-trash-alt"></i> ডিলিট</button>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('.delete-game-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (confirm('গেম ডিলিট করবেন?')) {
+                        remove(ref(db, `games/${b.dataset.id}`));
+                        showToast('🗑️ গেম ডিলিট করা হয়েছে', 'success');
+                    }
+                });
+            });
+        }
+
+        $('addGameBtn').addEventListener('click', async () => {
+            const title = $('gameTitle').value.trim();
+            const embed = $('gameEmbed').value.trim();
+            if (!title || !embed) { showToast('❌ শিরোনাম এবং লিংক দিতে হবে', 'error'); return; }
+            await set(push(ref(db, 'games')), { title, embedUrl: embed, timestamp: Date.now() });
+            showToast('✅ গেম যোগ করা হয়েছে', 'success');
+            $('gameTitle').value = '';
+            $('gameEmbed').value = '';
+        });
+
+        // ============ UPDATES ============
+        function renderUpdates() {
+            const container = $('updateListContainer');
+            const sorted = Object.entries(allUpdates).sort((a, b) => b[1].timestamp - a[1].timestamp);
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary); padding:12px 0;">📢 কোনো আপডেট নেই</p>';
+                return;
+            }
+            let html = '';
+            for (const [id, update] of sorted) {
+                html += `
+                    <div class="feed-item">
+                        <div class="head">
+                            <strong>${update.title}</strong>
+                            <span class="meta">${new Date(update.timestamp).toLocaleString('bn-BD')}</span>
+                            <button class="delete-btn-sm delete-update-btn" data-id="${id}"><i class="fas fa-trash-alt"></i> ডিলিট</button>
+                        </div>
+                        <div class="body">${update.body}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('.delete-update-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (confirm('আপডেট ডিলিট করবেন?')) {
+                        remove(ref(db, `updates/${b.dataset.id}`));
+                        showToast('🗑️ আপডেট ডিলিট করা হয়েছে', 'success');
+                    }
+                });
+            });
+        }
+
+        $('addUpdateBtn').addEventListener('click', async () => {
+            const title = $('updateTitle').value.trim();
+            const body = $('updateBody').value.trim();
+            if (!title || !body) { showToast('❌ শিরোনাম এবং বডি দিতে হবে', 'error'); return; }
+            await set(push(ref(db, 'updates')), { title, body, timestamp: Date.now() });
+            showToast('✅ আপডেট পোস্ট করা হয়েছে', 'success');
+            $('updateTitle').value = '';
+            $('updateBody').value = '';
+        });
+
+        // ============ MUSIC / BADGE ITEMS ============
+        function renderMusicItems() {
+            const container = $('musicListContainer');
+            const sorted = Object.entries(allMusic).sort((a, b) => b[1].timestamp - a[1].timestamp);
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary); padding:12px 0;">🎵 কোনো মিউজিক আইটেম নেই</p>';
+                return;
+            }
+            let html = '';
+            for (const [id, item] of sorted) {
+                html += `
+                    <div style="display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+                        <img src="${item.imageUrl}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" />
+                        <strong>${item.title}</strong>
+                        <span style="font-size:0.8rem; color:var(--text-secondary);">${item.artist || 'প্রিমিয়াম'}</span>
+                        <button class="delete-btn-sm delete-music-btn" data-id="${id}"><i class="fas fa-trash-alt"></i> ডিলিট</button>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('.delete-music-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    if (confirm('আইটেম ডিলিট করবেন?')) {
+                        remove(ref(db, `musicItems/${b.dataset.id}`));
+                        showToast('🗑️ মিউজিক আইটেম ডিলিট করা হয়েছে', 'success');
+                    }
+                });
+            });
+        }
+
+        // Add Music Item
+        $('addMusicBtn').addEventListener('click', async () => {
+            const title = $('musicTitle').value.trim();
+            const artist = $('musicArtist').value.trim() || 'প্রিমিয়াম';
+            const imageUrl = $('musicImageUrl').value.trim();
+            if (!title || !imageUrl) {
+                showToast('❌ শিরোনাম এবং ইমেজ URL দিতে হবে', 'error');
+                return;
+            }
+            await set(push(ref(db, 'musicItems')), {
+                title: title,
+                artist: artist,
+                imageUrl: imageUrl,
+                timestamp: Date.now()
+            });
+            showToast('✅ ব্যাজ/আইটেম যোগ করা হয়েছে', 'success');
+            $('musicTitle').value = '';
+            $('musicArtist').value = 'প্রিমিয়াম';
+            $('musicImageUrl').value = '';
+        });
+
+        // Give Badge via Admin Panel
+        $('giveBadgeBtn').addEventListener('click', async () => {
+            const targetUid = $('badgeTargetUid').value.trim();
+            const badgeName = $('badgeName').value.trim();
+            const badgeImage = $('badgeImageUrl').value.trim();
+            const expiryDays = parseInt($('badgeExpiryDays').value.trim()) || 30;
+            
+            if (!targetUid || !badgeName || !badgeImage) {
+                showToast('❌ UID, ব্যাজের নাম এবং ইমেজ URL দিন', 'error');
+                return;
+            }
+            await giveBadgeWithExpiry(targetUid, badgeName, badgeImage, expiryDays);
+            $('badgeName').value = '';
+            $('badgeImageUrl').value = '';
+        });
+
+        // ============ SETTINGS ============
+        $('updateAdminNameBtn').addEventListener('click', async () => {
+            const name = $('adminDisplayName').value.trim();
+            if (!name) { showToast('❌ নাম দিন', 'error'); return; }
+            await update(ref(db, `users/${currentAdmin.uid}`), { name });
+            await currentAdmin.updateProfile({ displayName: name });
+            $('adminName').textContent = name;
+            showToast('✅ নাম আপডেট হয়েছে', 'success');
+        });
+
+        // CLEAR ALL
+        $('clearAllPostsBtn').addEventListener('click', async () => {
+            if (confirm('সব পোস্ট ডিলিট করবেন? এই কাজ ফিরানো যাবে না!')) {
+                await set(ref(db, 'posts'), null);
+                showToast('🗑️ সব পোস্ট ডিলিট করা হয়েছে', 'success');
+            }
+        });
+
+        $('clearAllChatsBtn').addEventListener('click', async () => {
+            if (confirm('সব চ্যাট ডিলিট করবেন? এই কাজ ফিরানো যাবে না!')) {
+                await set(ref(db, 'chats'), null);
+                showToast('🗑️ সব চ্যাট ডিলিট করা হয়েছে', 'success');
+            }
+        });
+
+        $('clearAllMusicBtn').addEventListener('click', async () => {
+            if (confirm('সব মিউজিক আইটেম ডিলিট করবেন? এই কাজ ফিরানো যাবে না!')) {
+                await set(ref(db, 'musicItems'), null);
+                showToast('🗑️ সব মিউজিক আইটেম ডিলিট করা হয়েছে', 'success');
+            }
+        });
+
+        // ============ TABS ============
+        document.querySelectorAll('.admin-tabs button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                $(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        console.log('🛹 ইমু স্কেটিং অ্যাডমিন প্রো (পূর্ণ নিয়ন্ত্রণ) চালু হয়েছে!');
+        console.log('📧 অ্যাডমিন ইমেইল:', ADMIN_EMAIL);
+        console.log('✅ পূর্ণ নিয়ন্ত্রণ: ব্যাজ, কভার, বায়ো, ফ্রেম, গিফট, ভেরিফিকেশন, ব্যান, ডিলিট, মিউজিক, গেমস, আপডেট');
+    </script>
+</body>
+</html>
